@@ -1,50 +1,26 @@
 import { Request, Response } from 'express';
-import jwt from 'jsonwebtoken';
-import { User } from '../types';
-import { formatResponse } from '../utils/responseWrapper';
-
-const USERS: User[] = [
-    { 
-        username: 'admin', 
-        email: 'admin@scalex.club',
-        password: 'Admin@123***',
-        role: 'admin' 
-    },
-    { 
-        username: 'Nadeem', 
-        email: 'nadeem@gmail.com',
-        password: 'Nadeem@123',
-        role: 'user' 
-    }
-];
+import { formatResponse, sendError } from '../utils/responseWrapper';
+import { authenticateUser } from '../services/auth.service';
 
 export const login = (req: Request, res: Response) => {
+  try {
     const { email, password } = req.body;
 
-    if (!email || !password) {
-        return formatResponse(res, 400, 'Email and password are required');
+    try {
+      const result = authenticateUser(email, password);
+      if (!result) {
+        return res.status(404).json(sendError('User not found', 404));
+      }
+      return formatResponse(res, 200, 'Login successful', result);
+    } catch (authError) {
+      const message = (authError as Error).message;
+      if (message === 'Invalid password') {
+        return res.status(401).json(sendError('Invalid email or password', 401));
+      }
+      throw authError; // Rethrow to outer catch
     }
 
-    const user = USERS.find(u => u.email === email);
-
-    if (!user) {
-        return formatResponse(res, 404, 'User not found');
-    }
-
-    if (user.password !== password) {
-        return formatResponse(res, 401, 'Invalid email or password');
-    }
-
-    const payload = {
-        username: user.username,
-        role: user.role
-    };
-
-    const secret = (process.env.JWT_SECRET as string) || 'supersecretkey';
-    const token = jwt.sign(payload, secret, { expiresIn: '1h' });
-
-    return formatResponse(res, 200, 'Login successful', {
-        token,
-        role: user.role
-    });
+  } catch (error) {
+    return res.status(500).json(sendError((error as Error).message, 500));
+  }
 };

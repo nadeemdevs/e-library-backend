@@ -4,7 +4,7 @@ import bookRoutes from './book.routes';
 
 const router = Router();
 
-router.use('/auth', authRoutes); 
-router.use('/books', bookRoutes); 
+router.use('/auth', authRoutes);
+router.use('/books', bookRoutes);
 
 export default router;
