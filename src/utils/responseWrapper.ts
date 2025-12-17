@@ -18,10 +18,10 @@ export const formatResponse = <T>(
   message: string,
   data?: T
 ): Response => {
-  const status = statusCode >= 200 && statusCode < 300; 
-  
+  const status = statusCode >= 200 && statusCode < 300;
+
   const responseBody = {
-    status: status ? 'success' : 'error', 
+    status: status ? 'success' : 'error',
     message,
     data: data || null,
   };
